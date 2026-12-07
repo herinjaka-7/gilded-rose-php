@@ -10,24 +10,6 @@ use PHPUnit\Framework\TestCase;
 
 class ConjuredTest extends TestCase
 {
-    private function nextDay(Item $item): Item
-    {
-        $gildedRose = new GildedRose([$item]);
-        $gildedRose->updateQuality();
-
-        return $item;
-    }
-
-    private function runDays(Item $item, int $days): Item
-    {
-        $gildedRose = new GildedRose([$item]);
-        for ($i = 0; $i < $days; $i++) {
-            $gildedRose->updateQuality();
-        }
-
-        return $item;
-    }
-
     public function testConjuredItemDegradesTwiceAsFastAsANormalItem(): void
     {
         $conjured = $this->nextDay(new Item('Conjured Mana Cake', 3, 6));
@@ -62,5 +44,23 @@ class ConjuredTest extends TestCase
         $item = $this->runDays(new Item('Conjured Mana Cake', 3, 6), 3);
         $this->assertSame(0, $item->sellIn);
         $this->assertSame(0, $item->quality);
+    }
+
+    private function nextDay(Item $item): Item
+    {
+        $gildedRose = new GildedRose([$item]);
+        $gildedRose->updateQuality();
+
+        return $item;
+    }
+
+    private function runDays(Item $item, int $days): Item
+    {
+        $gildedRose = new GildedRose([$item]);
+        for ($i = 0; $i < $days; $i++) {
+            $gildedRose->updateQuality();
+        }
+
+        return $item;
     }
 }

@@ -10,28 +10,6 @@ use PHPUnit\Framework\TestCase;
 
 class GildedRoseTest extends TestCase
 {
-    private function nextDay(Item $item): Item
-    {
-        $gildedRose = new GildedRose([$item]);
-        $gildedRose->updateQuality();
-
-        return $item;
-    }
-
-    /**
-     * @param Item[] $items
-     * @return Item[]
-     */
-    private function runDays(array $items, int $days): array
-    {
-        $gildedRose = new GildedRose($items);
-        for ($i = 0; $i < $days; $i++) {
-            $gildedRose->updateQuality();
-        }
-
-        return $items;
-    }
-
     public function testNormalItemDecreasesQualityAndSellInEachDay(): void
     {
         $item = $this->nextDay(new Item('+5 Dexterity Vest', 10, 20));
@@ -142,5 +120,27 @@ class GildedRoseTest extends TestCase
             ['Backstage passes to a TAFKAL80ETC concert', 0, 50],
             ['Conjured Mana Cake', -2, 0],
         ], $states);
+    }
+
+    private function nextDay(Item $item): Item
+    {
+        $gildedRose = new GildedRose([$item]);
+        $gildedRose->updateQuality();
+
+        return $item;
+    }
+
+    /**
+     * @param Item[] $items
+     * @return Item[]
+     */
+    private function runDays(array $items, int $days): array
+    {
+        $gildedRose = new GildedRose($items);
+        for ($i = 0; $i < $days; $i++) {
+            $gildedRose->updateQuality();
+        }
+
+        return $items;
     }
 }
