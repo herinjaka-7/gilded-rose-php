@@ -1,148 +1,64 @@
-# GildedRose Kata - PHP Version
+# Gilded Rose — PHP
 
-See the [top level readme](../README.md) for general information about this exercise. This is the PHP version of the
-GildedRose Kata.
+Kata de refactoring **Gilded Rose** implémentée en PHP.
 
-## Installation
+## Règles métier implémentées
 
-The kata uses:
+- Chaque jour, `sellIn` diminue de 1 (sauf Sulfuras) et `quality` évolue selon les règles ci-dessous.
+- **Objet normal** : `quality` -1 par jour, **-2 par jour** une fois `sellIn < 0`, jamais sous 0.
+- **Aged Brie** : +1 par jour, +2 par jour après péremption, plafond 50.
+- **Sulfuras** : qualité 80 et `sellIn` jamais modifiés.
+- **Backstage passes** : +1, +2 s'il reste 10 jours ou moins, +3 s'il reste 5 jours ou moins, qualité **0** après le concert (`sellIn < 0`).
+- **Conjured** *(nouveau)* : dégrade **deux fois plus vite** qu'un objet normal (-2 par jour, -4 après péremption), plancher 0. Concerne tout item dont le nom commence par `Conjured`.
 
-- [8.0+](https://www.php.net/downloads.php)
-- [Composer](https://getcomposer.org)
+## Implémentation
 
-Recommended:
+Fichier `src/GildedRose.php` :
 
-- [Git](https://git-scm.com/downloads)
+- `Item` (`src/Item.php`) — classe **inchangée** (contrainte de la kata).
+- `GildedRose.updateQuality()` — dispatch par nom d'item vers une méthode dédiée :
+  - `updateNormalItem` / `updateAgedBrie` / `updateBackstagePasses` / `updateConjuredItem`
+  - `Sulfuras` est ignoré (légendaire, jamais modifié).
+- Helpers partagés : `increaseQuality` (plafond 50) et `decreaseQuality` (plancher 0),
+  seuls endroits où les bornes de `quality` sont définies.
 
-See [GitHub cloning a repository](https://help.github.com/en/articles/cloning-a-repository) for details on how to
-create a local copy of this project on your computer.
+## Tests
 
 ```sh
-git clone git@github.com:emilybache/GildedRose-Refactoring-Kata.git
+composer install    # dépendances
+composer tests      # PHPUnit : 20 tests
+composer phpstan    # analyse statique (level max)
+composer check-cs   # vérification de style (PSR-12)
 ```
 
-or
+| Fichier | Rôle |
+|---|---|
+| `tests/GildedRoseTest.php` | Tests de **caractérisation** du comportement initial (protègent chaque refactoring) |
+| `tests/ConjuredTest.php` | Comportement **Conjured** (nouvelle fonctionnalité) |
+| `tests/ApprovalTest.php` | **Golden master** 30 jours (ApprovalTests) |
+| `fixtures/texttest_fixture.php` | Fixture TextTest / golden master |
 
-```shell script
-git clone https://github.com/emilybache/GildedRose-Refactoring-Kata.git
+Lancer la fixture golden master :
+
+```sh
+php fixtures/texttest_fixture.php 10
 ```
 
-Install all the dependencies using composer
+## Historique des commits
 
-```shell script
-cd ./GildedRose-Refactoring-Kata/php
-composer install
-```
+| # | Commit | Contenu |
+|---|--------|---------|
+| 1 | `chore: import original PHP implementation` | Code original |
+| 2 | `test: add characterization tests` | Protection du comportement initial + golden master approvals |
+| 3 | `refactor: improve variable and method names` | Constantes de noms, comparaisons strictes |
+| 4 | `refactor: simplify quality update logic` | Gardes (`continue`, `elseif`), conditions aplaties |
+| 5 | `refactor: extract item update methods` | Une méthode par type d'item |
+| 6 | `refactor: remove duplicated quality rules` | Helpers `increaseQuality` / `decreaseQuality` |
+| 7 | `feat: add conjured item support` | Règle Conjured + golden master mis à jour |
+| 8 | `test: cover conjured item behavior` | Tests dédiés Conjured |
+| 9 | `docs: document implementation and tests` | Cette documentation |
 
-## Dependencies
+## Prérequis
 
-The project uses composer to install:
-
-- [PHPUnit](https://phpunit.de/)
-- [ApprovalTests.PHP](https://github.com/approvals/ApprovalTests.php)
-- [PHPStan](https://github.com/phpstan/phpstan)
-- [Easy Coding Standard (ECS)](https://github.com/symplify/easy-coding-standard)
-
-## Folders
-
-- `src` - contains the two classes:
-    - `Item.php` - this class should not be changed
-    - `GildedRose.php` - this class needs to be refactored, and the new feature added
-- `tests` - contains the tests
-    - `GildedRoseTest.php` - starter test.
-        - Tip: ApprovalTests has been included as a dev dependency, see the PHP version of
-          the [Theatrical Players Refactoring Kata](https://github.com/emilybache/Theatrical-Players-Refactoring-Kata/)
-          for an example
-- `Fixture`
-    - `texttest_fixture.php` this could be used by an ApprovalTests, or run from the command line
-
-## Fixture
-
-To run the fixture from the php directory:
-
-```shell
-php .\fixtures\texttest_fixture.php 10
-```
-
-Change **10** to the required days.
-
-## Testing
-
-PHPUnit is configured for testing, a composer script has been provided. To run the unit tests, from the root of the PHP
-project run:
-
-```shell script
-composer tests
-```
-
-A Windows a batch file has been created, like an alias on Linux/Mac (e.g. `alias pu="composer tests"`), the same
-PHPUnit `composer tests` can be run:
-
-```shell script
-pu.bat
-```
-
-### Tests with Coverage Report
-
-To run all test and generate a html coverage report run:
-
-```shell script
-composer test-coverage
-```
-
-The test-coverage report will be created in /builds, it is best viewed by opening /builds/**index.html** in your
-browser.
-
-The [XDEbug](https://xdebug.org/download) extension is required for generating the coverage report.
-
-## Code Standard
-
-Easy Coding Standard (ECS) is configured for style and code standards, **PSR-12** is used. The current code is not upto
-standard!
-
-### Check Code
-
-To check code, but not fix errors:
-
-```shell script
-composer check-cs
-``` 
-
-On Windows a batch file has been created, like an alias on Linux/Mac (e.g. `alias cc="composer check-cs"`), the same
-PHPUnit `composer check-cs` can be run:
-
-```shell script
-cc.bat
-```
-
-### Fix Code
-
-ECS provides may code fixes, automatically, if advised to run --fix, the following script can be run:
-
-```shell script
-composer fix-cs
-```
-
-On Windows a batch file has been created, like an alias on Linux/Mac (e.g. `alias fc="composer fix-cs"`), the same
-PHPUnit `composer fix-cs` can be run:
-
-```shell script
-fc.bat
-```
-
-## Static Analysis
-
-PHPStan is used to run static analysis checks:
-
-```shell script
-composer phpstan
-```
-
-On Windows a batch file has been created, like an alias on Linux/Mac (e.g. `alias ps="composer phpstan"`), the same
-PHPUnit `composer phpstan` can be run:
-
-```shell script
-ps.bat
-```
-
-**Happy coding**!
+- PHP 8.0+
+- [Composer](https://getcomposer.org)
