@@ -26,34 +26,52 @@ final class GildedRose
             if ($item->name === self::SULFURAS) {
                 continue;
             }
-
-            if ($item->name === self::AGED_BRIE || $item->name === self::BACKSTAGE_PASSES) {
-                if ($item->quality < 50) {
-                    $item->quality = $item->quality + 1;
-                    if ($item->name === self::BACKSTAGE_PASSES && $item->sellIn < 11 && $item->quality < 50) {
-                        $item->quality = $item->quality + 1;
-                    }
-                    if ($item->name === self::BACKSTAGE_PASSES && $item->sellIn < 6 && $item->quality < 50) {
-                        $item->quality = $item->quality + 1;
-                    }
-                }
-            } elseif ($item->quality > 0) {
-                $item->quality = $item->quality - 1;
+            if ($item->name === self::AGED_BRIE) {
+                $this->updateAgedBrie($item);
+            } elseif ($item->name === self::BACKSTAGE_PASSES) {
+                $this->updateBackstagePasses($item);
+            } else {
+                $this->updateNormalItem($item);
             }
+        }
+    }
 
-            $item->sellIn = $item->sellIn - 1;
+    private function updateNormalItem(Item $item): void
+    {
+        if ($item->quality > 0) {
+            $item->quality = $item->quality - 1;
+        }
+        $item->sellIn = $item->sellIn - 1;
+        if ($item->sellIn < 0 && $item->quality > 0) {
+            $item->quality = $item->quality - 1;
+        }
+    }
 
-            if ($item->sellIn < 0) {
-                if ($item->name === self::AGED_BRIE) {
-                    if ($item->quality < 50) {
-                        $item->quality = $item->quality + 1;
-                    }
-                } elseif ($item->name === self::BACKSTAGE_PASSES) {
-                    $item->quality = 0;
-                } elseif ($item->quality > 0) {
-                    $item->quality = $item->quality - 1;
-                }
+    private function updateAgedBrie(Item $item): void
+    {
+        if ($item->quality < 50) {
+            $item->quality = $item->quality + 1;
+        }
+        $item->sellIn = $item->sellIn - 1;
+        if ($item->sellIn < 0 && $item->quality < 50) {
+            $item->quality = $item->quality + 1;
+        }
+    }
+
+    private function updateBackstagePasses(Item $item): void
+    {
+        if ($item->quality < 50) {
+            $item->quality = $item->quality + 1;
+            if ($item->sellIn < 11 && $item->quality < 50) {
+                $item->quality = $item->quality + 1;
             }
+            if ($item->sellIn < 6 && $item->quality < 50) {
+                $item->quality = $item->quality + 1;
+            }
+        }
+        $item->sellIn = $item->sellIn - 1;
+        if ($item->sellIn < 0) {
+            $item->quality = 0;
         }
     }
 }
