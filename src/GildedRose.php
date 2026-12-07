@@ -12,6 +12,8 @@ final class GildedRose
 
     private const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 
+    private const CONJURED = 'Conjured';
+
     /**
      * @param Item[] $items
      */
@@ -30,6 +32,8 @@ final class GildedRose
                 $this->updateAgedBrie($item);
             } elseif ($item->name === self::BACKSTAGE_PASSES) {
                 $this->updateBackstagePasses($item);
+            } elseif (str_starts_with($item->name, self::CONJURED)) {
+                $this->updateConjuredItem($item);
             } else {
                 $this->updateNormalItem($item);
             }
@@ -66,6 +70,17 @@ final class GildedRose
         $item->sellIn = $item->sellIn - 1;
         if ($item->sellIn < 0) {
             $item->quality = 0;
+        }
+    }
+
+    private function updateConjuredItem(Item $item): void
+    {
+        $this->decreaseQuality($item);
+        $this->decreaseQuality($item);
+        $item->sellIn = $item->sellIn - 1;
+        if ($item->sellIn < 0) {
+            $this->decreaseQuality($item);
+            $this->decreaseQuality($item);
         }
     }
 
